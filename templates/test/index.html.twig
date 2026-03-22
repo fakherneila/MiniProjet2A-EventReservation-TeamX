@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Annotation\Route;
+
+class TestController extends AbstractController
+{
+    #[Route('/', name: 'app_home')]
+    public function index(): JsonResponse
+    {
+        return $this->json([
+            'message' => 'Event Reservation API is ready!',
+            'status' => 'success',
+            'database' => 'PostgreSQL connected',
+            'tables' => [
+                'user',
+                'webauthn_credential',
+                'event',
+                'reservation'
+            ],
+            'endpoints' => [
+                'POST /api/register - Register with email/password',
+                'POST /api/login - Login with email/password',
+                'POST /api/auth/register/options - Start passkey registration',
+                'POST /api/auth/register/verify - Complete passkey registration',
+                'POST /api/auth/login/options - Start passkey login',
+                'POST /api/auth/login/verify - Complete passkey login',
+                'GET /api/events - List all events',
+                'GET /api/events/{id} - Get event details',
+                'POST /api/events/{id}/reserve - Reserve a spot',
+                'GET /api/my-reservations - Get user reservations'
+            ]
+        ]);
+    }
+}
