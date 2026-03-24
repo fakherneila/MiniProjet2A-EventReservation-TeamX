@@ -1,39 +1,44 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\WebauthnCredentialRepository;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: WebauthnCredentialRepository::class)]
+#[ORM\Table(name: 'webauthn_credential')]
 class WebauthnCredential
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(type: 'string')]
+    private ?string $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'webauthnCredentials')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $owner = null;
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(type: 'text')]
     private ?string $credentialId = null;
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(type: 'text')]
     private ?string $publicKey = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: 'integer')]
     private ?int $signCount = null;
 
-    #[ORM\Column]
-    private ?\DateTime $createdAt = null;
+    #[ORM\Column(type: 'datetime')]
+    private ?\DateTimeInterface $createdAt = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?\DateTime $lastUsedAt = null;
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeInterface $lastUsedAt = null;
 
-    public function getId(): ?int
+    public function __construct()
+    {
+        $this->id = Uuid::v4()->toRfc4122();
+        $this->createdAt = new \DateTime();
+    }
+
+    public function getId(): ?string
     {
         return $this->id;
     }
@@ -43,10 +48,9 @@ class WebauthnCredential
         return $this->owner;
     }
 
-    public function setOwner(?User $owner): static
+    public function setOwner(?User $owner): self
     {
         $this->owner = $owner;
-
         return $this;
     }
 
@@ -55,10 +59,9 @@ class WebauthnCredential
         return $this->credentialId;
     }
 
-    public function setCredentialId(string $credentialId): static
+    public function setCredentialId(string $credentialId): self
     {
         $this->credentialId = $credentialId;
-
         return $this;
     }
 
@@ -67,10 +70,9 @@ class WebauthnCredential
         return $this->publicKey;
     }
 
-    public function setPublicKey(string $publicKey): static
+    public function setPublicKey(string $publicKey): self
     {
         $this->publicKey = $publicKey;
-
         return $this;
     }
 
@@ -79,34 +81,25 @@ class WebauthnCredential
         return $this->signCount;
     }
 
-    public function setSignCount(int $signCount): static
+    public function setSignCount(int $signCount): self
     {
         $this->signCount = $signCount;
-
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTime
+    public function getCreatedAt(): ?\DateTimeInterface
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTime $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
-    public function getLastUsedAt(): ?\DateTime
+    public function getLastUsedAt(): ?\DateTimeInterface
     {
         return $this->lastUsedAt;
     }
 
-    public function setLastUsedAt(?\DateTime $lastUsedAt): static
+    public function setLastUsedAt(?\DateTimeInterface $lastUsedAt): self
     {
         $this->lastUsedAt = $lastUsedAt;
-
         return $this;
     }
 }

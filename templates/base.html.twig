@@ -1,17 +1,98 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Event Reservation App{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-xl font-bold text-blue-600">EventReserve</a>
+                    <a href="/events" class="text-gray-600 hover:text-blue-600">Events</a>
+                    {% if app.user %}
+                        <a href="/my-reservations" class="text-gray-600 hover:text-blue-600">My Reservations</a>
+                        {% if 'ROLE_ADMIN' in app.user.roles %}
+                            <a href="/admin" class="text-gray-600 hover:text-blue-600">Admin Panel</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div>
+                    {% if app.user %}
+                        <div class="flex items-center space-x-4">
+                            <span class="text-gray-600">Welcome, {{ app.user.username }}</span>
+                            <a href="/logout" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Logout</a>
+                        </div>
+                    {% else %}
+                        <div class="space-x-2">
+                            <button onclick="showLoginModal()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Login</button>
+                            <button onclick="showRegisterModal()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Register</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
         {% block body %}{% endblock %}
-    </body>
+    </main>
+
+    <!-- Modals -->
+     {% include 'modals/login.html.twig' %}
+    {% include 'modals/register.html.twig' %}
+    {% include 'modals/passkey.html.twig' %}
+
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+     
+    <!-- JavaScript -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Global variables
+    let jwtToken = localStorage.getItem('jwt_token');
+    let refreshToken = localStorage.getItem('refresh_token');
+    
+    // Set JWT token for AJAX requests
+    if (jwtToken) {
+        $.ajaxSetup({
+            headers: {
+                'Authorization': 'Bearer ' + jwtToken
+            }
+        });
+    }
+    
+    function showLoginModal() {
+        $('#loginModal').removeClass('hidden');
+    }
+    
+    function showRegisterModal() {
+        $('#registerModal').removeClass('hidden');
+    }
+    
+    function showPasskeyModal() {
+        $('#passkeyModal').removeClass('hidden');
+    }
+    
+    function logout() {
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('refresh_token');
+        location.reload();
+    }
+</script>
+    
+    {% block javascripts %}{% endblock %}
+</body>
 </html>

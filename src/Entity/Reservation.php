@@ -1,11 +1,12 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\ReservationRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
+#[ORM\Table(name: 'reservation')]
 class Reservation
 {
     #[ORM\Id]
@@ -22,16 +23,28 @@ class Reservation
     private ?User $attendee = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Email]
     private ?string $email = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank]
     private ?string $phone = null;
 
+    #[ORM\Column(type: 'datetime')]
+    private ?\DateTimeInterface $createdAt = null;
+
     #[ORM\Column(length: 50)]
-    private ?string $status = null;
+    private ?string $status = 'confirmed';
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTime();
+    }
 
     public function getId(): ?int
     {
@@ -43,10 +56,9 @@ class Reservation
         return $this->event;
     }
 
-    public function setEvent(?Event $event): static
+    public function setEvent(?Event $event): self
     {
         $this->event = $event;
-
         return $this;
     }
 
@@ -55,10 +67,9 @@ class Reservation
         return $this->attendee;
     }
 
-    public function setAttendee(?User $attendee): static
+    public function setAttendee(?User $attendee): self
     {
         $this->attendee = $attendee;
-
         return $this;
     }
 
@@ -67,10 +78,9 @@ class Reservation
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function setName(string $name): self
     {
         $this->name = $name;
-
         return $this;
     }
 
@@ -79,10 +89,9 @@ class Reservation
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(string $email): self
     {
         $this->email = $email;
-
         return $this;
     }
 
@@ -91,11 +100,15 @@ class Reservation
         return $this->phone;
     }
 
-    public function setPhone(string $phone): static
+    public function setPhone(string $phone): self
     {
         $this->phone = $phone;
-
         return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
     }
 
     public function getStatus(): ?string
@@ -103,10 +116,9 @@ class Reservation
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(string $status): self
     {
         $this->status = $status;
-
         return $this;
     }
 }

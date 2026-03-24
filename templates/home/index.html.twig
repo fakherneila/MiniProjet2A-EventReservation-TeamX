@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Event Reservation App - Tunisian Events{% endblock %}
+
+{% block body %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-2 text-center">🇹🇳 Welcome to Event Reservation Tunisia</h1>
+    <p class="text-center text-gray-600 mb-8">Discover and book the best events across Tunisia</p>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for event in events %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+            {% if event.image %}
+            <img src="{{ event.image }}" alt="{{ event.title }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="w-full h-48 bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
+                <i class="fas fa-calendar-alt text-4xl text-white"></i>
+            </div>
+            {% endif %}
+            <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">{{ event.title }}</h3>
+                <p class="text-gray-600 mb-4">{{ event.description|slice(0, 100) }}...</p>
+                <div class="space-y-2 text-sm text-gray-500">
+                    <p><i class="fas fa-calendar mr-2"></i>{{ event.date|date('d M Y, H:i') }}</p>
+                    <p><i class="fas fa-map-marker-alt mr-2"></i>{{ event.location }}</p>
+                    <p><i class="fas fa-users mr-2"></i><span class="font-bold text-green-600">{{ event.availableSeats }}</span> / {{ event.seats }} seats available</p>
+                </div>
+                <button onclick="viewEvent({{ event.id }})" class="mt-4 w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                    View Details
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full text-center py-12">
+            <p class="text-gray-500 text-lg">No events available yet. Check back soon!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function viewEvent(eventId) {
+    window.location.href = '/api/events/' + eventId;
+}
+</script>
+{% endblock %}

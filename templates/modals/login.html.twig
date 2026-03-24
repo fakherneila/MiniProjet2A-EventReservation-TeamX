@@ -1,0 +1,48 @@
+<div id="loginModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold">Login</h2>
+                <button onclick="$('#loginModal').addClass('hidden')" class="text-gray-500 hover:text-gray-700">&times;</button>
+            </div>
+            
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Email</label>
+                    <input type="email" id="loginEmail" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Login</button>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <button onclick="$('#loginModal').addClass('hidden'); showPasskeyModal()" class="text-blue-500 hover:underline">
+                    Login with Passkey
+                </button>
+                <button onclick="$('#loginModal').addClass('hidden'); showRegisterModal()" class="text-green-500 hover:underline ml-2">
+                    Register
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$('#loginForm').submit(function(e) {
+    e.preventDefault();
+    
+    $.post('/api/auth/login', {
+        email: $('#loginEmail').val(),
+        password: $('#loginPassword').val()
+    }, function(data) {
+        localStorage.setItem('jwt_token', data.token);
+        localStorage.setItem('refresh_token', data.refresh_token);
+        location.reload();
+    }).fail(function(xhr) {
+        alert(xhr.responseJSON.error || 'Login failed');
+    });
+});
+</script>
